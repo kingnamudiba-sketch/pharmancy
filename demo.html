@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpiroSoft ERP V13</title>
+    <style>
+        :root {
+            --m-teal: #008080; --m-red: #e74c3c; --m-orange: #f39c12; --m-blue: #2980b9;
+            --m-pink: #d81b60; --m-black: #2c3e50; --m-purp: #8e44ad; --m-green: #27ae60;
+            --bg-orange: #ffedd5; --text-dark: #333; --low-stock: #fff1f0;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; font-weight: 700; }
+        body { margin: 0; background: #f5f5f5; color: var(--text-dark); font-size: 13px; }
+
+        .header-top { background: var(--m-teal); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; color: white; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .header-top-left { display: flex; align-items: center; gap: 15px; }
+        .logo { font-size: 20px; font-weight: 900; letter-spacing: 1px; display: none; }
+        .header-search { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); padding: 8px 12px; border-radius: 20px; color: white; width: 250px; }
+        .header-search::placeholder { color: rgba(255,255,255,0.7); }
+        
+        .menu-toggle { background: none; border: none; color: white; font-size: 24px; cursor: pointer; display: none; }
+        
+        .main-container { display: flex; gap: 0; height: calc(100vh - 60px); }
+        
+        .left-sidebar-main { width: 200px; background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%); border-right: 2px solid #1a252f; overflow-y: auto; padding: 15px 0; box-shadow: 2px 0 15px rgba(0,0,0,0.1); }
+        .left-sidebar-main.active { transform: translateX(0); visibility: visible; }
+        .left-sidebar-main.hidden { transform: translateX(-100%); visibility: hidden; }
+        .sidebar-overlay { display: none; position: fixed; top: 60px; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.5); z-index: 998; }
+        .sidebar-overlay.active { display: block; }
+        
+        .sidebar-branding { padding: 12px 15px; border-bottom: 2px solid rgba(255,255,255,0.1); text-align: center; color: white; margin-bottom: 10px; }
+        .sidebar-branding h3 { margin: 0; font-size: 14px; text-transform: none; letter-spacing: 0.5px; }
+        
+        .sidebar-header { padding: 12px 15px; border-bottom: 2px solid rgba(255,255,255,0.1); text-align: center; color: white; margin-bottom: 10px; }
+        .sidebar-header h3 { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .sidebar-section { margin-bottom: 10px; }
+        .sidebar-section-title { padding: 8px 15px; color: #95a5a6; font-size: 8px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 900; }
+        .sidebar-item { padding: 10px 15px; color: #ecf0f1; cursor: pointer; font-size: 11px; transition: all 0.2s ease; border-left: 4px solid transparent; display: flex; align-items: center; gap: 10px; }
+        .sidebar-item:hover { background: rgba(0, 128, 128, 0.2); border-left-color: var(--m-teal); padding-left: 13px; color: #00d4d4; }
+        .sidebar-item.active { background: var(--m-teal); border-left-color: white; color: white; border-radius: 0 20px 20px 0; margin-right: 8px; }
+        .sidebar-icon { font-size: 14px; min-width: 16px; }
+
+        .container { flex: 1; padding: 20px; overflow-y: auto; background: #f5f5f5; }
+        .view-section { display: none !important; }
+        .view-section.active { display: block !important; }
+
+        .dashboard-header { margin-bottom: 25px; }
+        .dashboard-title { font-size: 24px; color: #2c3e50; margin: 0 0 8px 0; font-weight: 900; }
+        .dashboard-subtitle { color: #7f8c8d; font-size: 12px; }
+        .business-name-display { font-size: 14px; color: var(--m-teal); font-weight: 900; margin-bottom: 15px; padding: 10px; background: #e8f8f8; border-left: 4px solid var(--m-teal); border-radius: 4px; }
+
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .metric-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: 0.3s; border-left: 5px solid; }
+        .metric-card:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0,0,0,0.12); }
+        .metric-card.green { border-left-color: #27ae60; }
+        .metric-card.blue { border-left-color: #2980b9; }
+        .metric-card.teal { border-left-color: #008080; }
+        .metric-card.orange { border-left-color: #f39c12; }
+        .metric-card.red { border-left-color: #e74c3c; }
+        .metric-card.purple { border-left-color: #8e44ad; }
+        .metric-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .metric-icon { font-size: 24px; display: flex; align-items: center; justify-content: center; width: 45px; height: 45px; border-radius: 8px; }
+        .metric-card.green .metric-icon { background: rgba(39, 174, 96, 0.1); color: #27ae60; }
+        .metric-card.blue .metric-icon { background: rgba(41, 128, 185, 0.1); color: #2980b9; }
+        .metric-card.teal .metric-icon { background: rgba(0, 128, 128, 0.1); color: #008080; }
+        .metric-card.orange .metric-icon { background: rgba(243, 156, 18, 0.1); color: #f39c12; }
+        .metric-card.red .metric-icon { background: rgba(231, 76, 60, 0.1); color: #e74c3c; }
+        .metric-card.purple .metric-icon { background: rgba(142, 68, 173, 0.1); color: #8e44ad; }
+        .metric-title { font-size: 11px; color: #7f8c8d; text-transform: uppercase; letter-spacing: 0.3px; font-weight: 900; margin-bottom: 6px; }
+        .metric-value { font-size: 24px; font-weight: 900; color: #2c3e50; margin-bottom: 8px; }
+        .metric-value.green { color: #27ae60; }
+        .metric-value.blue { color: #2980b9; }
+        .metric-value.teal { color: #008080; }
+        .metric-value.orange { color: #f39c12; }
+        .metric-value.red { color: #e74c3c; }
+        .metric-value.purple { color: #8e44ad; }
+        .metric-change { font-size: 10px; color: #7f8c8d; }
+        .metric-change.positive { color: #27ae60; }
+
+        .table-section { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .table-title { font-size: 14px; font-weight: 900; color: #2c3e50; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        th { text-align: left; background: #f8f9fa; padding: 10px; border: 1px solid #ecf0f1; font-size: 9px; color: #2c3e50; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2px; }
+        td { padding: 10px; border: 1px solid #ecf0f1; background: white; font-weight: 600; font-size: 11px; }
+        tr:hover td { background: #f0f0f0; }
+
+        .quick-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px; }
+        .stat-badge { background: white; padding: 20px; border-radius: 6px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 4px solid var(--m-teal); }
+        .stat-badge-value { font-size: 24px; font-weight: 900; color: var(--m-teal); }
+        .stat-badge-label { font-size: 11px; color: #7f8c8d; text-transform: uppercase; margin-top: 8px; letter-spacing: 0.3px; }
+
+        .inventory-wrapper { display: flex; width: 100%; gap: 15px; margin: 0; }
+        .left-sidebar-inv { flex: 0 0 280px; background: white; border: 1px solid #ddd; border-radius: 4px; overflow-y: auto; padding: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .form-section { background: white; border: 1px solid #ddd; border-radius: 4px; padding: 0; margin-bottom: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .form-section-content { padding: 10px; }
+        .form-subsection-title { background: var(--m-teal); color: white; padding: 8px 10px; margin: -10px -10px 10px -10px; border-bottom: 2px solid #00594a; font-size: 11px; font-weight: 900; text-transform: uppercase; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+        .form-grid.full { grid-template-columns: 1fr; }
+        label { display: block; font-size: 10px; font-weight: 900; margin-bottom: 3px; color: #222; letter-spacing: 0.2px; }
+        input, select { width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 3px; font-size: 10px; outline: none; background: #fff; }
+        input:focus, select:focus { border-color: var(--m-teal); box-shadow: 0 0 5px rgba(0, 128, 128, 0.3); }
+        .manage-link { color: #2980b9; cursor: pointer; float: right; font-size: 9px; text-decoration: underline; font-weight: 900; }
+        .manage-link:hover { color: var(--m-teal); }
+
+        .stock-available-panel, .history-panel { background: white; border: 1px solid #ddd; border-radius: 4px; padding: 12px; margin-bottom: 15px; overflow-x: auto; }
+        .table-header-row { background: #333; color: white; padding: 8px; margin: -12px -12px 12px -12px; font-size: 10px; text-transform: uppercase; display: flex; justify-content: space-between; }
+        
+        .expired-item { background-color: #ffcccc !important; border-left: 4px solid #e74c3c; }
+        .expiring-item { background-color: #fff9e6 !important; border-left: 4px solid #f39c12; }
+
+        .btn { padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; color: white; text-transform: uppercase; font-size: 8px; font-weight: 900; }
+        .btn-teal { background: var(--m-teal); width: 100%; margin-top: 8px; padding: 10px; }
+        .btn-reset { background: #444; }
+        .btn-delete { background: var(--m-red); padding: 5px 8px; font-size: 7px; }
+        .btn-remove { background: #ef4444; color: white; border: none; padding: 3px 6px; cursor: pointer; font-size: 7px; border-radius: 3px; font-weight: 900; }
+
+        .profit-calc { background: #f0fdfa; padding: 8px; border: 1px solid var(--m-teal); border-radius: 4px; margin-bottom: 8px; font-size: 9px; font-weight: 900; }
+        .profit-calc b { color: var(--m-teal); }
+        .profit-calc div { margin-bottom: 4px; }
+
+        .search-bar { width: 100%; padding: 8px; border: 1px solid var(--m-teal); border-radius: 3px; margin-bottom: 8px; font-size: 10px; font-weight: 900; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; }
+        .modal.active { display: flex; }
+        .modal-box { background: white; padding: 20px; border-radius: 8px; width: 400px; max-height: 80vh; overflow-y: auto; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+        .modal-header { font-size: 16px; font-weight: 900; color: var(--m-teal); margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: #999; }
+        .modal-input-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+        .modal-input-row input { flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+        .modal-btn-group { display: flex; gap: 8px; margin-top: 15px; }
+        .modal-btn-group button { flex: 1; padding: 10px; border: none; border-radius: 4px; cursor: pointer; font-weight: 900; }
+        .modal-btn-add { background: #27ae60; color: white; }
+        .modal-btn-close { background: #ddd; color: #333; }
+        .modal-list { border-top: 1px solid #ddd; padding-top: 15px; margin-top: 15px; }
+        .modal-list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border: 1px solid #eee; border-radius: 4px; margin-bottom: 8px; }
+        .modal-list-item-text { font-size: 11px; }
+        .modal-list-item button { background: #ef4444; color: white; border: none; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-size: 8px; font-weight: 900; }
+
+        .no-print { display: block; }
+        @media print {
+            .no-print { display: none !important; }
+            .header-top { display: none !important; }
+            .left-sidebar-main { display: none !important; }
+            .container { padding: 0; }
+            body { background: white; }
+            input { border: none !important; background: transparent !important; }
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            .left-sidebar-main { width: 250px; position: fixed; top: 60px; left: 0; height: calc(100vh - 60px); transform: translateX(-100%); visibility: hidden; }
+            .left-sidebar-main.active { transform: translateX(0); visibility: visible; }
+            .sidebar-overlay.active { display: block; }
+            .inventory-wrapper { flex-direction: column; gap: 20px; }
+            .left-sidebar-inv { width: 100%; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        .coming-soon-container { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; background: white; border-radius: 8px; padding: 40px; text-align: center; }
+        .coming-soon-container h2 { font-size: 28px; color: #2c3e50; margin-bottom: 10px; }
+        .coming-soon-container p { font-size: 13px; color: #7f8c8d; }
+        .coming-soon-icon { font-size: 50px; margin-bottom: 20px; opacity: 0.5; }
+
+        .inventory-right { flex: 1; overflow-y: auto; }
+
+        .pos-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; height: 85vh; }
+        .pos-left { background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%); border-radius: 8px; border: 1px solid #bae6fd; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .pos-header { padding: 15px; background: rgba(255,255,255,0.8); border-bottom: 1px solid #bae6fd; }
+        .pos-header-title { color: #0369a1; font-size: 14px; margin-bottom: 8px; font-weight: 900; }
+        .pos-search-bar { display: flex; gap: 8px; }
+        .pos-search-bar input { flex: 1; padding: 10px; border: 2px solid #e0f2fe; border-radius: 6px; outline: none; font-size: 11px; }
+        .pos-search-bar button { background: #e2e8f0; color: #475569; border: none; padding: 0 12px; border-radius: 6px; font-weight: 600; font-size: 11px; cursor: pointer; }
+        .pos-table { flex: 1; overflow-y: auto; padding: 10px; }
+        .pos-table table { font-size: 10px; }
+        .pos-table th { padding: 8px 4px; background: #e0f2fe; color: #0369a1; font-size: 9px; }
+        .pos-table td { padding: 6px 4px; font-size: 10px; }
+        .pos-table input[type="number"] { width: 50px; padding: 4px; border: 1px solid #ccc; border-radius: 3px; }
+        .btn-add-cart { background: #10b981; color: white; border: none; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-size: 8px; font-weight: 900; }
+
+        .pos-right { background: white; border-radius: 8px; border: 1px solid #ddd; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        
+        .receipt-container { max-width: 100%; margin: 0; background: #fff; padding: 0; border: none; box-shadow: none; display: flex; flex-direction: column; height: 100%; overflow-y: auto; }
+        .receipt-header { text-align: center; border-bottom: 2px solid #333; padding: 12px; }
+        .receipt-header input { text-align: center; font-weight: bold; border: none; background: transparent; width: 100%; font-size: 12px; margin: 2px 0; }
+        .receipt-header .pharmacy-name { font-size: 16px; margin-bottom: 3px; }
+        
+        .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; border-bottom: 1px solid #ddd; }
+        .meta-group { display: flex; align-items: center; gap: 6px; }
+        .meta-group label { width: 80px; font-weight: bold; font-size: 9px; margin: 0; }
+        .meta-group input { flex: 1; padding: 3px; border: 1px dashed #999; font-family: monospace; font-size: 8px; }
+        
+        .receipt-items { flex: 1; overflow-y: auto; padding: 10px; }
+        .receipt-items table { font-size: 8px; }
+        .receipt-items th, .receipt-items td { border: 1px solid #000; padding: 4px; text-align: left; }
+        .receipt-items th { background-color: #f2f2f2; }
+        .receipt-items td input { width: 100%; border: none; box-sizing: border-box; font-family: monospace; padding: 2px; font-size: 8px; }
+        .receipt-items td input:focus { background-color: #eef; outline: none; }
+        
+        .btn-del-receipt { background: #ff4d4d; color: white; border: none; padding: 2px 4px; cursor: pointer; font-weight: bold; font-size: 7px; }
+        .btn-del-receipt:hover { background: #cc0000; }
+        
+        .summary-section { margin: 8px 10px; border-top: 2px solid #000; padding-top: 6px; }
+        .summary-row { display: flex; justify-content: space-between; margin: 3px 0; font-size: 10px; }
+        .total-bold { font-weight: bold; font-size: 12px; }
+        .words-box { margin-top: 6px; font-style: italic; font-size: 8px; background: #f9f9f9; padding: 6px; border-left: 3px solid #333; }
+        
+        .receipt-footer { text-align: center; margin-top: 8px; font-size: 8px; border-top: 1px dashed #000; padding-top: 8px; padding-left: 10px; padding-right: 10px; }
+        .receipt-footer input { text-align: center; border: none; border-bottom: 1px solid #333; width: 150px; font-size: 8px; }
+        
+        .receipt-actions { display: flex; gap: 10px; justify-content: center; padding: 10px; border-top: 1px solid #ddd; background: #f8f9fa; }
+        .receipt-actions button { padding: 8px 15px; font-size: 9px; font-weight: bold; cursor: pointer; border: none; color: white; border-radius: 4px; }
+        .btn-add-row { background-color: #28a745; }
+        .btn-complete-sale { background-color: #10b981; }
+        .btn-print-receipt { background-color: #3b82f6; }
+    </style>
+</head>
+<body>
+
+<header class="header-top no-print">
+    <div class="header-top-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="logo">🏥 SPIROSOFT ERP</div>
+        <input type="text" class="header-search" placeholder="Quick search...">
+    </div>
+    <div id="live-clock" style="font-size: 12px;"></div>
+</header>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="main-container">
+    <div class="left-sidebar-main no-print" id="sidebarMenu">
+        <div class="sidebar-branding">
+            <h3>🏥 SPIROSOFT ERP</h3>
+        </div>
+
+        <div class="sidebar-header">
+            <h3>📱 MENU</h3>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Features</div>
+            <div class="sidebar-item active" onclick="showView('dash-view', this)">
+                <span class="sidebar-icon">📊</span>
+                <span>Dashboard</span>
+            </div>
+            <div class="sidebar-item" onclick="showView('inv-view', this)">
+                <span class="sidebar-icon">📦</span>
+                <span>Inventory</span>
+            </div>
+            <div class="sidebar-item" onclick="showView('pos-view', this)">
+                <span class="sidebar-icon">💳</span>
+                <span>POS Sell</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Tools</div>
+            <div class="sidebar-item" onclick="showView('backup-view', this)">
+                <span class="sidebar-icon">💾</span>
+                <span>Backup</span>
+            </div>
+            <div class="sidebar-item" onclick="showView('help-view', this)">
+                <span class="sidebar-icon">❓</span>
+                <span>Help</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Account</div>
+            <div class="sidebar-item" onclick="showView('settings-view', this)">
+                <span class="sidebar-icon">⚙️</span>
+                <span>Settings</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- DASHBOARD -->
+        <section id="dash-view" class="view-section active">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">Dashboard</h1>
+                <div class="business-name-display" id="businessNameDisplay">Business Name: Not Set</div>
+                <p class="dashboard-subtitle">Welcome back! Here's your pharmacy overview</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="metric-card teal">
+                    <div class="metric-card-header">
+                        <div>
+                            <div class="metric-title">📅 Today's Sales</div>
+                            <div class="metric-value teal" id="todaySales">UGX 0</div>
+                        </div>
+                        <div class="metric-icon">📊</div>
+                    </div>
+                    <div class="metric-change positive">Latest transaction today</div>
+                </div>
+
+                <div class="metric-card orange">
+                    <div class="metric-card-header">
+                        <div>
+                            <div class="metric-title">🗒️ Weekly Sales</div>
+                            <div class="metric-value orange" id="weeklySales">UGX 0</div>
+                        </div>
+                        <div class="metric-icon">📅</div>
+                    </div>
+                    <div class="metric-change positive">This week total</div>
+                </div>
+
+                <div class="metric-card blue">
+                    <div class="metric-card-header">
+                        <div>
+                            <div class="metric-title">📄 Monthly Sales</div>
+                            <div class="metric-value blue" id="monthlySales">UGX 0</div>
+                        </div>
+                        <div class="metric-icon">📦</div>
+                    </div>
+                    <div class="metric-change positive">This month total</div>
+                </div>
+
+                <div class="metric-card green">
+                    <div class="metric-card-header">
+                        <div>
+                            <div class="metric-title">🎉 Total Profits</div>
+                            <div class="metric-value green" id="totalProfits">UGX 0</div>
+                        </div>
+                        <div class="metric-icon">🔍</div>
+                    </div>
+                    <div class="metric-change positive">✓ Profit made from stock</div>
+                </div>
+
+                <div class="metric-card purple">
+                    <div class="metric-card-header">
+                        <div>
+                            <div class="metric-title">📰 Total Stock Value</div>
+                            <div class="metric-value purple" id="stockValue">UGX 0</div>
+                        </div>
+                        <div class="metric-icon">📊</div>
+                    </div>
+                    <div class="metric-change positive">Whole stock available</div>
+                </div>
+
+                <div class="metric-card red">
+                    <div class="metric-card-header">
+                        <div>
+                            <div class="metric-title">⚠️ Expired Items</div>
+                            <div class="metric-value red" id="expiredCount">0</div>
+                        </div>
+                        <div class="metric-icon">💊</div>
+                    </div>
+                    <div class="metric-change positive">Items expiring in 60 days</div>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <div class="table-title">📋 Recent Transactions</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Receipt #</th>
+                            <th>Date & Time</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Items</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recent-transactions"></tbody>
+                </table>
+                <div id="noTransactionsMsg" style="text-align: center; padding: 15px; color: #999; display: none; font-size: 11px;">No transactions yet</div>
+            </div>
+        </section>
+
+        <!-- INVENTORY -->
+        <section id="inv-view" class="view-section">
+            <div class="inventory-wrapper">
+                <div class="left-sidebar-inv no-print">
+                    <div class="form-section">
+                        <div class="form-section-content">
+                            <div class="form-subsection-title">📝 Stock Entry Form</div>
+                            
+                            <div style="margin-bottom: 8px;">
+                                <label>Item Name *</label>
+                                <input type="text" id="itemName" placeholder="e.g. Panadol">
+                            </div>
+
+                            <div class="form-grid">
+                                <div>
+                                    <label>Strength <span class="manage-link" onclick="openManager('strengths')">Manage</span></label>
+                                    <select id="sel-strengths"></select>
+                                </div>
+                                <div>
+                                    <label>Unit Type <span class="manage-link" onclick="openManager('units')">Manage</span></label>
+                                    <select id="sel-units"></select>
+                                </div>
+                            </div>
+
+                            <div class="form-grid">
+                                <div>
+                                    <label>Brand <span class="manage-link" onclick="openManager('brands')">Manage</span></label>
+                                    <select id="sel-brands"></select>
+                                </div>
+                                <div>
+                                    <label>Category <span class="manage-link" onclick="openManager('categories')">Manage</span></label>
+                                    <select id="sel-categories"></select>
+                                </div>
+                            </div>
+
+                            <div class="form-grid">
+                                <div><label>Batch Number</label><input type="text" id="batch" placeholder="e.g. BN-2026-001"></div>
+                                <div><label>Expiry Date</label><input type="date" id="expiry"></div>
+                            </div>
+
+                            <div class="form-grid">
+                                <div><label>Buying Price</label><input type="number" id="buyPrice" onkeyup="calcLiveProfit()" placeholder="5000"></div>
+                                <div><label>Selling Price</label><input type="number" id="sellPrice" onkeyup="calcLiveProfit()" placeholder="7500"></div>
+                            </div>
+
+                            <div><label>Stock Quantity</label><input type="number" id="qty" placeholder="100" min="0" style="margin-bottom: 8px;"></div>
+
+                            <div class="profit-calc">
+                                <div>Unit Profit: <b id="liveMarkup">0</b> UGX</div>
+                                <div>Profit Margin: <b id="liveMargin">0</b>%</div>
+                            </div>
+                        </div>
+
+                        <div style="padding: 10px; border-top: 1px solid #ddd;">
+                            <button class="btn btn-teal" onclick="saveStock()">💾 SAVE ITEM</button>
+                            <button class="btn btn-reset" onclick="resetForm()">♻️ RESET</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inventory-right no-print">
+                    <div class="stock-available-panel">
+                        <div class="table-header-row"><span>📊 Stock Available</span></div>
+                        <input type="text" id="search" placeholder="🔍 Search..." onkeyup="renderTable()" class="search-bar">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Item</th><th>Strength</th><th>Unit</th><th>Brand</th><th>Category</th><th>Batch</th><th>Expiry</th><th>Qty</th><th>Buy</th><th>Sell</th><th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stockTable"></tbody>
+                        </table>
+                        <div id="noDataMsg" style="text-align: center; padding: 15px; color: #999; display: none;">No items</div>
+                    </div>
+
+                    <div class="history-panel">
+                        <div class="table-header-row">💊 Expired & Expiring (60 Days)</div>
+                        <table>
+                            <thead>
+                                <tr><th>Item</th><th>Batch</th><th>Expiry</th><th>Days Left</th><th>Status</th><th>Action</th></tr>
+                            </thead>
+                            <tbody id="expiredTable"></tbody>
+                        </table>
+                        <div id="noExpiredMsg" style="text-align: center; padding: 15px; color: #999; display: none;">No expiring items</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- POS -->
+        <section id="pos-view" class="view-section">
+            <div class="pos-container">
+                <div class="pos-left no-print">
+                    <div class="pos-header">
+                        <div class="pos-header-title">🛒 CUSTOMER ORDER</div>
+                        <div class="pos-search-bar">
+                            <input type="text" id="posSearch" placeholder="Search..." onkeyup="filterPosTable()">
+                            <button onclick="clearPosSearch()">CLEAR</button>
+                        </div>
+                    </div>
+                    <div class="pos-table">
+                        <table>
+                            <thead>
+                                <tr><th>Item</th><th>Batch</th><th>Expiry</th><th>Rate</th><th>Qty</th><th>Add</th></tr>
+                            </thead>
+                            <tbody id="pos-table-body"></tbody>
+                        </table>
+                        <div id="noPosItems" style="text-align: center; padding: 20px; color: #999; font-size: 11px;">No items available for sale</div>
+                    </div>
+                </div>
+
+                <div class="pos-right">
+                    <div class="receipt-container">
+                        <div class="receipt-header">
+                            <input type="text" class="pharmacy-name" id="receipt-pharmacy-name" value="SPIROSOFT PHARMACY LTD">
+                            <input type="text" value="Plot 45, Kampala Road, Hoima, Uganda">
+                            <input type="text" value="Tel: +256 700 000 000 | Email: info@spirosoft.com">
+                            <div style="margin-top: 3px; font-size: 10px;"><strong>TIN:</strong> <input type="text" value="1002993884" style="width:100px; font-weight:normal; text-align:left;"></div>
+                        </div>
+
+                        <div class="meta-grid">
+                            <div class="meta-group">
+                                <label>Invoice No:</label>
+                                <input type="text" id="invoiceNum" value="INV-2026-001">
+                            </div>
+                            <div class="meta-group">
+                                <label>Date:</label>
+                                <input type="date" id="receiptDate">
+                            </div>
+                            <div class="meta-group">
+                                <label>Customer Name:</label>
+                                <input type="text" id="receipt-customer-name" value="Walk-in Customer">
+                            </div>
+                            <div class="meta-group">
+                                <label>Time:</label>
+                                <input type="time" id="receiptTime">
+                            </div>
+                        </div>
+
+                        <div class="receipt-items">
+                            <table id="itemsTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 5%;">#</th>
+                                        <th style="width: 30%;">Item Description</th>
+                                        <th style="width: 12%;">Batch No</th>
+                                        <th style="width: 12%;">Exp Date</th>
+                                        <th style="width: 12%;">Rate (UGX)</th>
+                                        <th style="width: 10%;">Qty</th>
+                                        <th style="width: 14%;">Amount (UGX)</th>
+                                        <th style="width: 5%;" class="no-print">Del</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="row-num">1</td>
+                                        <td><input type="text" value="Paracetamol 500mg"></td>
+                                        <td><input type="text" value="BT9921"></td>
+                                        <td><input type="text" value="12/2028"></td>
+                                        <td><input type="number" class="rate" value="5000" oninput="calculateRow(this)"></td>
+                                        <td><input type="number" class="qty" value="2" oninput="calculateRow(this)"></td>
+                                        <td><input type="text" class="amount-display" value="10,000" readonly><input type="hidden" class="amount" value="10000"></td>
+                                        <td class="no-print"><button class="btn-del-receipt" onclick="deleteRow(this)">X</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="summary-section">
+                            <div class="summary-row total-bold">
+                                <span>TOTAL AMOUNT:</span>
+                                <span>UGX <span id="totalFigure">10,000</span></span>
+                            </div>
+                            <div class="words-box">
+                                <strong>Amount in Words:</strong> <span id="totalWords">Ten Thousand Uganda Shillings Only</span>
+                            </div>
+                        </div>
+
+                        <div class="receipt-footer">
+                            <p style="font-weight: bold; color: #d9534f; margin-bottom: 5px;">⚠️ NOTICE: Goods once sold are not returned back.</p>
+                            <p style="font-style: italic; margin-bottom: 8px; font-size: 8px;">Thank you for choosing Spirosoft Pharmacy! Wish you quick recovery.</p>
+                            <div>
+                                <label>Cashier Name: </label>
+                                <input type="text" value="Staff Name">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="receipt-actions no-print">
+                        <button class="receipt-actions button btn-add-row" onclick="addRow()">+ Add Item</button>
+                        <button class="receipt-actions button btn-complete-sale" onclick="completeSale()">✅ SALE</button>
+                        <button class="receipt-actions button btn-print-receipt" onclick="window.print()">🖨️ PRINT</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="backup-view" class="view-section">
+            <div class="coming-soon-container">
+                <div class="coming-soon-icon">💾</div>
+                <h2>Backup System</h2>
+                <p>Coming Soon</p>
+            </div>
+        </section>
+
+        <section id="help-view" class="view-section">
+            <div class="coming-soon-container">
+                <div class="coming-soon-icon">❓</div>
+                <h2>Help & Support</h2>
+                <p>Coming Soon</p>
+            </div>
+        </section>
+
+        <section id="settings-view" class="view-section">
+            <div class="coming-soon-container">
+                <div class="coming-soon-icon">⚙️</div>
+                <h2>Settings</h2>
+                <p>Coming Soon</p>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- MANAGE MODAL -->
+<div class="modal" id="managerModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span id="managerTitle">Manage Items</span>
+            <button class="modal-close" onclick="closeManager()">×</button>
+        </div>
+        <div class="modal-input-row">
+            <input type="text" id="managerInput" placeholder="Enter new item">
+            <button class="modal-btn-group" style="flex: 0; width: auto;" onclick="addManagerItem()">Add</button>
+        </div>
+        <div class="modal-list" id="managerList"></div>
+        <div class="modal-btn-group" style="margin-top: 15px;">
+            <button class="modal-btn-close" onclick="closeManager()">Done</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let inventoryData = JSON.parse(localStorage.getItem('inventoryData')) || [];
+    let savedTransactions = JSON.parse(localStorage.getItem('savedTransactions')) || [];
+    let businessName = localStorage.getItem('businessName') || 'Not Set';
+    let managers = {
+        strengths: JSON.parse(localStorage.getItem('strengths')) || ['250mg', '500mg', '1000mg'],
+        units: JSON.parse(localStorage.getItem('units')) || ['Tab', 'Cap', 'Ml'],
+        brands: JSON.parse(localStorage.getItem('brands')) || ['Cipla', 'Roche', 'Novartis'],
+        categories: JSON.parse(localStorage.getItem('categories')) || ['Pain Relief', 'Antibiotics', 'Vitamins']
+    };
+    let currentManager = null;
+
+    window.addEventListener('load', function() {
+        const now = new Date();
+        document.getElementById('receiptDate').value = now.toISOString().split('T')[0];
+        document.getElementById('receiptTime').value = now.toTimeString().split(' ')[0].substring(0,5);
+        document.getElementById('invoiceNum').value = 'INV-' + Date.now();
+        
+        // Display business name
+        displayBusinessName();
+        
+        populateSelects();
+        renderTable();
+        renderPosTable();
+        renderExpiredTable();
+        renderTransactions();
+        updateDashboard();
+        calculateTotal();
+    });
+
+    function displayBusinessName() {
+        const businessNameDisplay = document.getElementById('businessNameDisplay');
+        const receiptPharmacyName = document.getElementById('receipt-pharmacy-name');
+        
+        if (businessName && businessName !== 'Not Set') {
+            businessNameDisplay.textContent = '🏢 Business: ' + businessName;
+            receiptPharmacyName.value = businessName;
+        } else {
+            businessNameDisplay.textContent = '🏢 Business: Not Set - Please set your business name in settings';
+        }
+    }
+
+    function setBusinessName(name) {
+        businessName = name;
+        localStorage.setItem('businessName', name);
+        displayBusinessName();
+    }
+
+    function updateDashboard() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        const oneWeekAgo = new Date(today);
+        oneWeekAgo.setDate(today.getDate() - 7);
+        
+        const oneMonthAgo = new Date(today);
+        oneMonthAgo.setMonth(today.getMonth() - 1);
+
+        let todaySales = 0, weeklySales = 0, monthlySales = 0;
+        
+        savedTransactions.forEach(t => {
+            const transDate = new Date(t.date);
+            transDate.setHours(0, 0, 0, 0);
+            
+            if (transDate.getTime() === today.getTime()) todaySales += t.amount;
+            if (transDate >= oneWeekAgo && transDate <= today) weeklySales += t.amount;
+            if (transDate >= oneMonthAgo && transDate <= today) monthlySales += t.amount;
+        });
+
+        let totalProfit = 0, stockValue = 0, expiredCount = 0;
+        const expDate = new Date();
+        expDate.setDate(expDate.getDate() + 60);
+        
+        inventoryData.forEach(item => {
+            totalProfit += (item.sellPrice - item.buyPrice) * item.qty;
+            stockValue += item.buyPrice * item.qty;
+            
+            if (item.expiry) {
+                const itemExpDate = new Date(item.expiry);
+                if (itemExpDate <= expDate) expiredCount++;
+            }
+        });
+
+        document.getElementById('todaySales').textContent = 'UGX ' + todaySales.toLocaleString();
+        document.getElementById('weeklySales').textContent = 'UGX ' + weeklySales.toLocaleString();
+        document.getElementById('monthlySales').textContent = 'UGX ' + monthlySales.toLocaleString();
+        document.getElementById('totalProfits').textContent = 'UGX ' + totalProfit.toLocaleString();
+        document.getElementById('stockValue').textContent = 'UGX ' + stockValue.toLocaleString();
+        document.getElementById('expiredCount').textContent = expiredCount;
+    }
+
+    function populateSelects() {
+        document.getElementById('sel-strengths').innerHTML = managers.strengths.map(s => `<option>${s}</option>`).join('');
+        document.getElementById('sel-units').innerHTML = managers.units.map(u => `<option>${u}</option>`).join('');
+        document.getElementById('sel-brands').innerHTML = managers.brands.map(b => `<option>${b}</option>`).join('');
+        document.getElementById('sel-categories').innerHTML = managers.categories.map(c => `<option>${c}</option>`).join('');
+    }
+
+    function openManager(type) {
+        currentManager = type;
+        document.getElementById('managerTitle').textContent = 'Manage ' + type.charAt(0).toUpperCase() + type.slice(1);
+        renderManagerList();
+        document.getElementById('managerModal').classList.add('active');
+        document.getElementById('managerInput').value = '';
+        document.getElementById('managerInput').focus();
+    }
+
+    function addManagerItem() {
+        const value = document.getElementById('managerInput').value.trim();
+        if (!value) {
+            alert('Please enter a value');
+            return;
+        }
+        if (managers[currentManager].includes(value)) {
+            alert('Already exists');
+            return;
+        }
+        managers[currentManager].push(value);
+        localStorage.setItem(currentManager, JSON.stringify(managers[currentManager]));
+        document.getElementById('managerInput').value = '';
+        renderManagerList();
+        populateSelects();
+    }
+
+    function removeManagerItem(index) {
+        managers[currentManager].splice(index, 1);
+        localStorage.setItem(currentManager, JSON.stringify(managers[currentManager]));
+        renderManagerList();
+        populateSelects();
+    }
+
+    function renderManagerList() {
+        const list = document.getElementById('managerList');
+        list.innerHTML = managers[currentManager].map((item, index) => `
+            <div class="modal-list-item">
+                <span class="modal-list-item-text">${item}</span>
+                <button onclick="removeManagerItem(${index})">Remove</button>
+            </div>
+        `).join('');
+    }
+
+    function closeManager() {
+        document.getElementById('managerModal').classList.remove('active');
+        currentManager = null;
+    }
+
+    function saveStock() {
+        const itemName = document.getElementById('itemName').value.trim();
+        const batch = document.getElementById('batch').value.trim();
+        
+        if (!itemName || !batch) {
+            alert('Please fill Item Name and Batch Number');
+            return;
+        }
+
+        const duplicate = inventoryData.find(item => 
+            item.name.toLowerCase() === itemName.toLowerCase() && 
+            item.batch.toLowerCase() === batch.toLowerCase()
+        );
+
+        if (duplicate) {
+            alert('Item with this batch already exists!');
+            return;
+        }
+
+        const newItem = {
+            id: Date.now(),
+            name: itemName,
+            strength: document.getElementById('sel-strengths').value,
+            unit: document.getElementById('sel-units').value,
+            brand: document.getElementById('sel-brands').value,
+            category: document.getElementById('sel-categories').value,
+            batch: batch,
+            expiry: document.getElementById('expiry').value,
+            buyPrice: parseFloat(document.getElementById('buyPrice').value) || 0,
+            sellPrice: parseFloat(document.getElementById('sellPrice').value) || 0,
+            qty: parseInt(document.getElementById('qty').value) || 0
+        };
+
+        inventoryData.push(newItem);
+        localStorage.setItem('inventoryData', JSON.stringify(inventoryData));
+        resetForm();
+        renderTable();
+        renderPosTable();
+        updateDashboard();
+        alert('✅ Item saved!');
+    }
+
+    function resetForm() {
+        document.getElementById('itemName').value = '';
+        document.getElementById('batch').value = '';
+        document.getElementById('expiry').value = '';
+        document.getElementById('buyPrice').value = '';
+        document.getElementById('sellPrice').value = '';
+        document.getElementById('qty').value = '';
+        document.getElementById('liveMarkup').textContent = '0';
+        document.getElementById('liveMargin').textContent = '0';
+    }
+
+    function calcLiveProfit() {
+        const buyPrice = parseFloat(document.getElementById('buyPrice').value) || 0;
+        const sellPrice = parseFloat(document.getElementById('sellPrice').value) || 0;
+        const profit = sellPrice - buyPrice;
+        const margin = buyPrice > 0 ? ((profit / buyPrice) * 100).toFixed(2) : 0;
+        document.getElementById('liveMarkup').textContent = profit.toFixed(0);
+        document.getElementById('liveMargin').textContent = margin;
+    }
+
+    function renderTable() {
+        const searchTerm = document.getElementById('search').value.toLowerCase();
+        const tbody = document.getElementById('stockTable');
+        tbody.innerHTML = '';
+
+        inventoryData.filter(item => 
+            item.name.toLowerCase().includes(searchTerm) || 
+            item.batch.toLowerCase().includes(searchTerm)
+        ).forEach((item) => {
+            const profit = item.sellPrice - item.buyPrice;
+            tbody.innerHTML += `<tr>
+                <td>${item.name}</td>
+                <td>${item.strength}</td>
+                <td>${item.unit}</td>
+                <td>${item.brand}</td>
+                <td>${item.category}</td>
+                <td>${item.batch}</td>
+                <td>${item.expiry}</td>
+                <td>${item.qty}</td>
+                <td>${item.buyPrice}</td>
+                <td>${item.sellPrice}</td>
+                <td><button class="btn-delete" onclick="deleteStock(${item.id})">Delete</button></td>
+            </tr>`;
+        });
+
+        document.getElementById('noDataMsg').style.display = inventoryData.length === 0 ? 'block' : 'none';
+    }
+
+    function deleteStock(id) {
+        if (confirm('Delete this item?')) {
+            inventoryData = inventoryData.filter(i => i.id !== id);
+            localStorage.setItem('inventoryData', JSON.stringify(inventoryData));
+            renderTable();
+            renderPosTable();
+            updateDashboard();
+        }
+    }
+
+    function renderPosTable() {
+        const tbody = document.getElementById('pos-table-body');
+        tbody.innerHTML = '';
+
+        inventoryData.forEach(item => {
+            if (item.qty > 0) {
+                tbody.innerHTML += `<tr>
+                    <td>${item.name}</td>
+                    <td>${item.batch}</td>
+                    <td>${item.expiry}</td>
+                    <td>${item.sellPrice}</td>
+                    <td><input type="number" value="1" min="1" max="${item.qty}" class="qty-input"></td>
+                    <td><button class="btn-add-cart" onclick="addToCart(${item.id}, this)">Add</button></td>
+                </tr>`;
+            }
+        });
+        
+        if (inventoryData.filter(i => i.qty > 0).length === 0) {
+            document.getElementById('noPosItems').style.display = 'block';
+        } else {
+            document.getElementById('noPosItems').style.display = 'none';
+        }
+    }
+
+    function addToCart(itemId, button) {
+        const item = inventoryData.find(i => i.id === itemId);
+        const qtyInput = button.parentElement.previousElementSibling.querySelector('.qty-input');
+        const qty = parseInt(qtyInput.value) || 1;
+
+        if (!item || qty <= 0 || qty > item.qty) {
+            alert('Invalid quantity');
+            return;
+        }
+
+        const duplicate = document.querySelectorAll('#itemsTable tbody tr');
+        for (let row of duplicate) {
+            if (row.cells[1].querySelector('input').value === item.name) {
+                alert('Item already in receipt!');
+                return;
+            }
+        }
+
+        const rowNum = (document.getElementById('itemsTable').getElementsByTagName('tbody')[0].rows.length + 1);
+        const tbody = document.getElementById('itemsTable').getElementsByTagName('tbody')[0];
+        const newRow = tbody.insertRow();
+        newRow.innerHTML = `
+            <td class="row-num">${rowNum}</td>
+            <td><input type="text" value="${item.name}"></td>
+            <td><input type="text" value="${item.batch}"></td>
+            <td><input type="text" value="${item.expiry}"></td>
+            <td><input type="number" class="rate" value="${item.sellPrice}" oninput="calculateRow(this)"></td>
+            <td><input type="number" class="qty" value="${qty}" oninput="calculateRow(this)"></td>
+            <td><input type="text" class="amount-display" value="${(qty * item.sellPrice).toLocaleString()}" readonly><input type="hidden" class="amount" value="${qty * item.sellPrice}"></td>
+            <td class="no-print"><button class="btn-del-receipt" onclick="deleteRow(this)">X</button></td>
+        `;
+        calculateTotal();
+        qtyInput.value = 1;
+    }
+
+    function renderExpiredTable() {
+        const tbody = document.getElementById('expiredTable');
+        const today = new Date();
+        tbody.innerHTML = '';
+
+        inventoryData.forEach(item => {
+            if (!item.expiry) return;
+            const expDate = new Date(item.expiry);
+            const daysLeft = Math.floor((expDate - today) / (1000 * 60 * 60 * 24));
+
+            if (daysLeft <= 60 && daysLeft >= -30) {
+                let status = daysLeft < 0 ? '❌ EXPIRED' : (daysLeft <= 30 ? '⚠️ EXPIRING' : '⏰ SOON');
+                let className = daysLeft < 0 ? 'expired-item' : 'expiring-item';
+                tbody.innerHTML += `<tr class="${className}">
+                    <td>${item.name}</td>
+                    <td>${item.batch}</td>
+                    <td>${item.expiry}</td>
+                    <td>${daysLeft} days</td>
+                    <td>${status}</td>
+                    <td><button class="btn-remove" onclick="deleteStock(${item.id})">Remove</button></td>
+                </tr>`;
+            }
+        });
+
+        document.getElementById('noExpiredMsg').style.display = tbody.innerHTML === '' ? 'block' : 'none';
+    }
+
+    function renderTransactions() {
+        const tbody = document.getElementById('recent-transactions');
+        tbody.innerHTML = '';
+
+        savedTransactions.forEach(t => {
+            tbody.innerHTML += `<tr>
+                <td>${t.id}</td>
+                <td>${t.date} ${t.time}</td>
+                <td>${t.customer}</td>
+                <td>UGX ${t.amount.toLocaleString()}</td>
+                <td>${t.items}</td>
+            </tr>`;
+        });
+
+        document.getElementById('noTransactionsMsg').style.display = savedTransactions.length === 0 ? 'block' : 'none';
+    }
+
+    function addRow() {
+        const table = document.getElementById("itemsTable").getElementsByTagName('tbody')[0];
+        const rowCount = table.rows.length;
+        const row = table.insertRow(rowCount);
+
+        row.innerHTML = `
+            <td class="row-num">${rowCount + 1}</td>
+            <td><input type="text" placeholder="e.g., Amoxicillin"></td>
+            <td><input type="text" placeholder="B-No"></td>
+            <td><input type="text" placeholder="MM/YY"></td>
+            <td><input type="number" class="rate" value="0" oninput="calculateRow(this)"></td>
+            <td><input type="number" class="qty" value="0" oninput="calculateRow(this)"></td>
+            <td><input type="text" class="amount-display" value="0" readonly><input type="hidden" class="amount" value="0"></td>
+            <td class="no-print"><button class="btn-del-receipt" onclick="deleteRow(this)">X</button></td>
+        `;
+        updateRowNumbers();
+    }
+
+    function deleteRow(button) {
+        const row = button.parentNode.parentNode;
+        row.parentNode.removeChild(row);
+        updateRowNumbers();
+        calculateTotal();
+    }
+
+    function updateRowNumbers() {
+        const rows = document.querySelectorAll("#itemsTable tbody tr");
+        rows.forEach((row, index) => {
+            row.querySelector(".row-num").innerText = index + 1;
+        });
+    }
+
+    function calculateRow(input) {
+        const row = input.parentNode.parentNode;
+        const rate = parseFloat(row.querySelector(".rate").value) || 0;
+        const qty = parseFloat(row.querySelector(".qty").value) || 0;
+        const amountField = row.querySelector(".amount");
+        const displayField = row.querySelector(".amount-display");
+        
+        const total = Math.round(rate * qty);
+        amountField.value = total;
+        displayField.value = total.toLocaleString('en-US');
+        
+        calculateTotal();
+    }
+
+    function calculateTotal() {
+        const amounts = document.querySelectorAll(".amount");
+        let grandTotal = 0;
+        
+        amounts.forEach(field => {
+            grandTotal += parseInt(field.value) || 0;
+        });
+
+        document.getElementById("totalFigure").textContent = grandTotal.toLocaleString('en-US');
+        document.getElementById("totalWords").textContent = numberToWords(grandTotal) + " Uganda Shillings Only";
+    }
+
+    function numberToWords(num) {
+        const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+        const teens = ["Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+        const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+        if (num === 0) return "Zero";
+        let words = "";
+        if (num >= 1000000) {
+            words += numberToWords(Math.floor(num / 1000000)) + " Million ";
+            num %= 1000000;
+        }
+        if (num >= 1000) {
+            words += numberToWords(Math.floor(num / 1000)) + " Thousand ";
+            num %= 1000;
+        }
+        if (num >= 100) {
+            words += ones[Math.floor(num / 100)] + " Hundred ";
+            num %= 100;
+        }
+        if (num >= 20) {
+            words += tens[Math.floor(num / 10)];
+            if (num % 10 > 0) words += " " + ones[num % 10];
+        } else if (num >= 10) {
+            words += teens[num - 10];
+        } else if (num > 0) {
+            words += ones[num];
+        }
+        return words.trim();
+    }
+
+    function completeSale() {
+        const items = document.getElementById('itemsTable').getElementsByTagName('tbody')[0].rows.length;
+        const amount = parseInt(document.getElementById("totalFigure").textContent.replace(/,/g, ''));
+        const customer = document.getElementById('receipt-customer-name').value;
+        const date = document.getElementById('receiptDate').value;
+        const time = document.getElementById('receiptTime').value;
+
+        if (items === 0 || amount === 0) {
+            alert('Please add items to the receipt');
+            return;
+        }
+
+        const transaction = {
+            id: document.getElementById('invoiceNum').value,
+            date: date,
+            time: time,
+            customer: customer,
+            amount: amount,
+            items: items
+        };
+
+        savedTransactions.push(transaction);
+        localStorage.setItem('savedTransactions', JSON.stringify(savedTransactions));
+        alert('✅ Sale completed!');
+        window.print();
+    }
+
+    function showView(viewId, element) {
+        document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+        document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+        element.classList.add('active');
+        closeSidebar();
+    }
+
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebarMenu');
+        const overlay = document.getElementById('sidebarOverlay');
+        sidebar.classList.toggle('active');
+        overlay.classList.toggle('active');
+    }
+
+    function closeSidebar() {
+        document.getElementById('sidebarMenu').classList.remove('active');
+        document.getElementById('sidebarOverlay').classList.remove('active');
+    }
+
+    function filterPosTable() {
+        const searchTerm = document.getElementById('posSearch').value.toLowerCase();
+        const rows = document.querySelectorAll('#pos-table-body tr');
+        rows.forEach(row => {
+            const itemName = row.cells[0].textContent.toLowerCase();
+            row.style.display = itemName.includes(searchTerm) ? '' : 'none';
+        });
+    }
+
+    function clearPosSearch() {
+        document.getElementById('posSearch').value = '';
+        filterPosTable();
+    }
+</script>
+
+</body>
+</html>
